@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROI Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 38px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.30);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 14px;
+            background: #e0f2fe;
+            border: 1px solid #7dd3fc;
+            border-radius: 999px;
+            color: #0369a1;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 15px 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(2, 132, 199, 0.35);
+        }
+
+        .resultaat {
+            margin-top: 28px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 22px;
+        }
+
+        .resultaat h2 {
+            margin-bottom: 18px;
+            font-size: 22px;
+            color: #0f172a;
+        }
+
+        .result-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 14px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-item span {
+            color: #64748b;
+        }
+
+        .result-item strong {
+            color: #0f172a;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #ecfeff, #e0f2fe);
+            border-color: #7dd3fc;
+        }
+
+        .fout {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 14px;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            font-weight: 600;
+        }
+
+        .footer {
+            margin-top: 22px;
+            font-size: 13px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 28px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="card">
+        <div class="badge">Business Analytics Tool</div>
+
+        <h1>ROI Calculator</h1>
+
+        <p class="subtitle">
+            Bereken snel uw netto winst, Return on Investment en winstmarge.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label for="investering">Investering (€)</label>
+                <input
+                    type="number"
+                    id="investering"
+                    name="investering"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Bijvoorbeeld: 500"
+                    required
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="opbrengst">Opbrengst (€)</label>
+                <input
+                    type="number"
+                    id="opbrengst"
+                    name="opbrengst"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Bijvoorbeeld: 850"
+                    required
+                >
+            </div>
+
+            <button type="submit">Bereken resultaat</button>
+        </form>
+
+        {% if resultaat %}
+            {% if resultaat.fout %}
+                <div class="fout">
+                    ⚠️ {{ resultaat.fout }}
+                </div>
+            {% else %}
+                <div class="resultaat">
+                    <h2>Resultaten</h2>
+
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <span>Investering</span>
+                            <strong>€{{ resultaat.investering }}</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Opbrengst</span>
+                            <strong>€{{ resultaat.opbrengst }}</strong>
+                        </div>
+
+                        <div class="result-item highlight">
+                            <span>Netto winst</span>
+                            <strong>€{{ resultaat.netto_winst }}</strong>
+                        </div>
+
+                        <div class="result-item highlight">
+                            <span>ROI</span>
+                            <strong>{{ resultaat.roi }}%</strong>
+                        </div>
+
+                        <div class="result-item">
+                            <span>Winstmarge</span>
+                            <strong>{{ resultaat.winstmarge }}%</strong>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <p class="footer">
+            ROI = ((Opbrengst - Investering) / Investering) × 100
+        </p>
+    </main>
+</body>
+</html>
